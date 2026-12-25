@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#faf7f2">
+  <meta name="theme-color" content="#0b0b10">
   <title>Concerta — Concert Around the World</title>
   <meta name="description" content="Temukan jadwal konser K-pop lintas negara, cek sumber tiket resmi, dan baca cerita budaya Korea di Concerta.">
   <link rel="icon" href="assets/icon.svg">
-  <link rel="preload" href="assets/BarlowCondensed_700Bold.woff" as="font" type="font/woff" crossorigin>
+  <link rel="preload" href="assets/DMSans_700Bold.woff" as="font" type="font/woff" crossorigin>
   <link rel="stylesheet" href="styles.css">
   <script src="data.js" defer></script>
   <script src="app.js" defer></script>
@@ -22,49 +22,43 @@
     <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
     <symbol id="menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
     <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
-    <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></symbol>
-    <symbol id="play" viewBox="0 0 24 24"><path d="m6 4 13 8-13 8z" fill="currentColor"/></symbol>
-    <symbol id="burst" viewBox="0 0 32 32"><path stroke-width="5" stroke-linecap="butt" d="M16 0v32M0 16h32M4.69 4.69l22.62 22.62m0-22.62L4.69 27.31"/></symbol>
   </svg>
   <a href="#konser" class="skip">Ke daftar konser</a>
   <header>
     <div class="wrap bar">
       <a href="#beranda" class="brand"><img src="assets/icon.svg" alt="">Concerta</a>
       <nav aria-label="Utama" id="mainNav">
-        <a href="#beranda" aria-current="page">Beranda</a><a href="#konser">Konser</a><a href="#xdinary">Xdinary Heroes</a><a href="#budaya">K-Culture</a>
+        <a href="#beranda" aria-current="page">Beranda</a><a href="#konser">Konser</a><a href="#xdinary">Arsip konser</a><a href="#budaya">K-Culture</a>
       </nav>
       <div class="tools">
         <button class="round" data-action="favorites" aria-label="Konser favorit" title="Konser favorit"><svg class="icon"><use href="#heart"/></svg><b id="favCount" hidden></b></button>
-        <button class="btn black" data-action="passes"><svg class="icon"><use href="#ticket"/></svg>Tiketku</button>
+        <button class="btn wallet" data-action="passes"><svg class="icon"><use href="#ticket"/></svg>Tiketku</button>
         <button class="round mobile" aria-label="Menu" aria-controls="mainNav" aria-expanded="false" id="menuBtn"><svg class="icon"><use href="#menu"/></svg></button>
       </div>
     </div>
   </header>
   <main>
-    <section class="hero" aria-labelledby="intro">
-      <div class="visual" aria-hidden="true">
-        <img class="stage" src="assets/stage.webp" alt="" fetchpriority="high">
-        <div class="sticker"><span>서울</span><b>SEOUL</b><i></i></div>
+    <section class="hero" aria-label="Sorotan Concerta" aria-roledescription="karosel">
+      <div class="backdrop" aria-hidden="true">
+        <img src="assets/synk.webp" alt="" fetchpriority="high" class="shown">
+        <img src="assets/fly.webp" alt="" loading="lazy">
+        <img src="assets/bts.webp" alt="" loading="lazy">
+        <img src="assets/band.webp" alt="" loading="lazy">
       </div>
-      <div class="wrap">
-        <div class="copy">
-          <h1 id="intro" lang="en"><span>Concert</span> <span>Around
-            <svg class="globe" viewBox="0 0 112 90" aria-hidden="true">
-              <g transform="rotate(-19 56 45)" stroke="currentColor" stroke-width="3.5" fill="none">
-                <circle cx="56" cy="45" r="39"/><ellipse cx="56" cy="45" rx="19" ry="39" class="meridian"/><path d="M17 45h78M22 26Q56 35 90 26M22 64Q56 55 90 64"/>
-                <path d="M20 36C-44 52 108 66 109 45Q110 39 93 36" stroke="var(--pink)" stroke-width="4" stroke-linecap="round"/>
-              </g>
-            </svg>
-          </span> <span>The World</span></h1>
-          <p>Temukan konser K-pop di berbagai negara, cek tiket resmi, dan jelajahi budaya Korea.</p>
-          <a class="btn hot explore" href="#konser"><svg class="icon"><use href="#search"/></svg>Cari konser</a><a class="archiveLink" href="#xdinary">Xdinary Heroes</a>
+      <div class="wrap feature">
+        <div id="headline" aria-live="polite" aria-atomic="true"></div>
+        <div class="controls">
+          <div id="dots" aria-label="Pilih sorotan"></div>
+          <div class="controlsPair">
+            <button class="round" data-action="prev" aria-label="Sorotan sebelumnya"><svg class="icon"><use href="#down"/></svg></button>
+            <button class="round" data-action="next" aria-label="Sorotan berikutnya"><svg class="icon"><use href="#down"/></svg></button>
+          </div>
         </div>
       </div>
     </section>
-    <div class="ticker" aria-label="Kota tur"><div id="cities" aria-hidden="true"></div><button id="motion" aria-label="Jeda animasi"><svg class="icon"><use href="#pause"/></svg></button></div>
     <section class="wrap panel" id="konser">
       <div class="heading">
-        <h2>Jadwal konser</h2>
+        <h2>Jelajahi konser</h2>
         <div class="filters">
           <label class="field"><svg class="icon"><use href="#search"/></svg><input id="query" type="search" placeholder="Cari artis atau kota" aria-label="Cari artis atau kota"></label>
           <label class="field"><svg class="icon"><use href="#pin"/></svg><select id="country" aria-label="Negara atau wilayah"><option value="">Semua negara</option></select><svg class="icon"><use href="#down"/></svg></label>
@@ -74,24 +68,21 @@
       <div class="summary"><span id="count" role="status"></span><button class="plain" id="reset" hidden>Hapus filter</button>
         <label>Urutkan <select id="order" aria-label="Urutkan"><option value="pick">Pilihan kami</option><option value="date">Terdekat</option><option value="name">Nama artis</option></select><svg class="icon"><use href="#down"/></svg></label>
       </div>
-      <a class="archiveHit" href="#xdinary" hidden><img src="assets/gun.webp" alt=""><span><b>Xdinary Heroes bersama Gunil</b><br>Arsip Jakarta · 2 Maret 2024</span></a>
+      <a class="archiveHit" href="#xdinary" hidden><img src="assets/band.webp" alt=""><span><b>Xdinary Heroes</b><br>Arsip Jakarta · 2 Maret 2024</span></a>
       <div id="results" class="shows"></div>
       <div class="center"><button id="more" class="btn">Tampilkan lagi</button></div>
-      <p class="note">Jadwal pilihan per 25 Desember 2026. Cek perubahan dan ketersediaan tiket di sumber resmi. Gambar merupakan ilustrasi AI.</p>
+      <p class="note">Jadwal pilihan per 25 Desember 2026. Cek perubahan dan ketersediaan tiket di sumber resmi. Foto berasal dari arsip dan tidak selalu diambil pada acara yang tertera.</p>
     </section>
     <section id="xdinary" class="archive">
       <div class="wrap panel">
-        <div class="photos">
-          <figure class="band"><img src="assets/band.webp" width="1000" height="474" alt="Enam personel Xdinary Heroes, termasuk Gunil, dalam foto promosi Januari 2023" loading="lazy"><figcaption>Xdinary Heroes · 2023</figcaption></figure>
-          <figure class="gun"><img src="assets/gun.webp" width="600" height="750" alt="Potret Gunil dari KNTV" loading="lazy"><figcaption>Gunil ♥</figcaption></figure>
-        </div>
+        <img src="assets/band.webp" width="1000" height="474" alt="Formasi enam anggota Xdinary Heroes dalam foto promosi Januari 2023" loading="lazy">
         <div>
-          <span class="label">Arsip konser</span>
           <h2>Xdinary Heroes</h2>
-          <h3>Break the Brake · Jakarta</h3>
-          <p>Pada 2 Maret 2024, Gunil mengisi posisi drum bersama Jungsu, Gaon, O.de, Jun Han, dan Jooyeon di The Kasablanka Hall. Malam itu dibuka dengan “Freddy”, “Come into my head”, dan “KNOCK DOWN”.</p>
-          <button class="btn hot" data-action="memory"><svg class="icon"><use href="#ticket"/></svg>Kartu kenangan Gunil</button>
-          <p class="credit">Foto arsip dari <a href="https://commons.wikimedia.org/wiki/File:Xdinary_Heroes_230105_02.png" target="_blank" rel="noopener">JYP Audition</a> dan <a href="https://commons.wikimedia.org/wiki/File:Gunil_Xdinary_Heroes.jpg" target="_blank" rel="noopener">KNTV</a> (<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>), dikonversi ke WebP. <a href="https://theseoulstory.com/indonesia-villains-are-down-so-freakin-bad-for-xdinary-heroes-at-break-the-brake-world-tour-in-jakarta/" target="_blank" rel="noopener">Liputan konser</a></p>
+          <h3>Break the Brake · Jakarta, 2 Maret 2024</h3>
+          <p>Enam personel Xdinary Heroes membuka konser di The Kasablanka Hall dengan “Freddy”, “Come into my head”, dan “KNOCK DOWN”. Simpan kartu kenangan dari malam pertama mereka di Jakarta.</p>
+          <button class="btn hot" data-action="memory"><svg class="icon"><use href="#ticket"/></svg>Kartu kenangan</button>
+          <a class="plain" href="https://theseoulstory.com/indonesia-villains-are-down-so-freakin-bad-for-xdinary-heroes-at-break-the-brake-world-tour-in-jakarta/" target="_blank" rel="noopener">Baca liputan</a>
+          <p class="credit">Foto grup tahun 2023 oleh <a href="https://commons.wikimedia.org/wiki/File:Xdinary_Heroes_230105_02.png" target="_blank" rel="noopener">JYP Audition</a> · <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a></p>
         </div>
       </div>
     </section>
@@ -103,7 +94,7 @@
     </section>
   </main>
   <footer><div class="wrap"><a class="brand" href="#beranda"><img src="assets/icon.svg" alt="">Concerta</a>
-    <span>Concert Around the World</span><button class="plain" data-action="about">Tentang Concerta</button></div></footer>
+    <span>Concert Around the World</span><button class="plain" data-action="credits">Kredit foto</button><button class="plain" data-action="about">Tentang Concerta</button></div></footer>
   <dialog id="dialog" aria-labelledby="dialogTitle">
     <button class="round close" aria-label="Tutup" data-action="close"><svg class="icon"><use href="#close"/></svg></button><div id="sheet"></div>
   </dialog>

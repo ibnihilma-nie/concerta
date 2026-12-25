@@ -17,7 +17,7 @@ function save(key,value){
   try{localStorage.setItem('concerta:'+key,JSON.stringify(value))}
   catch{ephemeral=true}
 }
-let collected=read('collection').includes('gunil');
+let collected=read('collection').length>0;
 let favorites=new Set(read('favorites').filter(lookup));
 let passes=read('passes').filter(p=>p && lookup(p.id) && Number.isInteger(p.level) && levels[p.level] && [1,2,3,4].includes(p.qty));
 function announce(message){
@@ -27,7 +27,7 @@ function announce(message){
   clearTimeout(toastTimer);
   toastTimer=setTimeout(()=>toast.classList.remove('on'),2400);
 }
-const reduced=matchMedia('(prefers-reduced-motion:reduce)');
+
 const nav=$('#mainNav'),menu=$('#menuBtn');
 function openNav(open){
   nav.classList.toggle('openNav',open);
@@ -36,14 +36,7 @@ function openNav(open){
 }
 menu.onclick=()=>openNav(!nav.classList.contains('openNav'));
 document.addEventListener('keydown',e=>{if(e.key==='Escape' && nav.classList.contains('openNav')){openNav(false);menu.focus()}});
-const cities=['Seoul','Jakarta','Osaka','Bangkok','London','Sydney','Singapore','Paris','Melbourne','Berlin','Toronto','Milan'];
-$('#cities').innerHTML=`<div class="tape">${cities.map(c=>`${icon('burst')}${c}`).join('')}</div>`.repeat(2);
-$('#motion').onclick=()=>{
-  const paused=document.body.classList.toggle('paused');
-  $('#motion').innerHTML=icon(paused?'play':'pause');
-  $('#motion').setAttribute('aria-label',paused?'Putar animasi':'Jeda animasi');
-};
-const sticker=$('.sticker'),concerts=$('#konser'),culture=$('#budaya');
+const concerts=$('#konser'),culture=$('#budaya');
 let section='',ticking=false;
 function scrollUpdate(){
   ticking=false;
@@ -53,15 +46,45 @@ function scrollUpdate(){
     section=current;
     $$('nav a').forEach(a=>a.hash==='#'+current?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   }
-  if(!reduced.matches&&!document.body.classList.contains('paused'))sticker.style.setProperty('--lift',-Math.min(scrollY*.11,58)+'px');
 }
 window.addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(scrollUpdate)}},{passive:true});
 const unique=key=>[...new Set(shows.map(s=>s[key]))].sort();
 unique('country').forEach(c=>country.add(new Option(c,c)));
 [...new Set(unique('date').map(d=>d.slice(0,7)))].forEach(m=>month.add(new Option(dateText(m+'-01',{month:'long',year:'numeric'}),m)));
+const slides=[lookup("ae2027-01-16"),lookup("ty2027-01-15"),lookup("bt2027-02-20"),
+ {artist:'Xdinary Heroes',tour:'Break the Brake',venue:'The Kasablanka Hall',city:'Jakarta',date:'2024-03-02'}];
+let selected=0;
+$('#dots').innerHTML=slides.map((s,i)=>`<button data-action="slide" data-index="${i}" aria-label="Sorotan ${s.artist}"></button>`).join('');
+function feature(i){
+  selected=(i+slides.length)%slides.length;
+  const s=slides[selected];
+  $$('.backdrop img').forEach((x,n)=>x.classList.toggle('shown',n===selected));
+  $$('#dots button').forEach((x,n)=>x.setAttribute('aria-pressed',n===selected));
+  $('#headline').innerHTML=`<div class="featureText">
+    <h1 class="${s.id?'':'long'}">${s.artist}</h1>
+    <p class="tour">${s.tour}</p>
+    <div class="facts"><span>${icon('calendar')}${dateText(s.date,{day:'numeric',month:'long',year:'numeric'})}</span>
+    <span>${icon('pin')}${s.venue}, ${s.city}</span></div>
+    <div class="actions">${s.id?`${action('detail',icon('ticket')+'Lihat tiket','hot',s.id)}${heart(s)}`:'<a class="btn hot" href="#xdinary">Buka arsip konser</a>'}</div>
+    </div>`;
+}
+let startX=0,startY=0;
+$('.hero').addEventListener('touchstart',e=>{
+  startX=e.touches[0].clientX;startY=e.touches[0].clientY;
+},{passive:true});
+$('.hero').addEventListener('touchend',e=>{
+  const x=e.changedTouches[0].clientX-startX,y=e.changedTouches[0].clientY-startY;
+  if(Math.abs(x)>55&&Math.abs(x)>Math.abs(y)*1.8) feature(selected+(x<0?1:-1));
+},{passive:true});
+function creditItem([name,creator,url,license,code]){
+  return `<p class="credit"><a target="_blank" rel="noopener" href="${url}">${name} · ${creator}</a> · <a target="_blank" rel="noopener" href="${license}">${code}</a></p>`;
+}
+function creditPage(){
+  show(title('Kredit foto')+'<p>Foto arsip dari Wikimedia Commons. Ukuran dan format disesuaikan untuk web. Tampilan dapat terpotong mengikuti layar. Setiap foto mengikuti lisensi di samping kreditnya.</p>'+credits.map(creditItem).join(''),'credits');
+}
 function photo(s){
-  const x=s.photo%2,y=Math.floor(s.photo/2);
-  return `<span aria-hidden="true" class="photo" style="--pos:${x?99.5:.5}% ${[.3,50,99.7][y]}%;--phonePos:${x?91:9}% ${[.3,50,99.7][y]}%"></span>`;
+  const names=s.photo==='kai'?['kai','sehun']:[s.photo];
+  return `<span class="photo pic-${s.photo}">${names.map(name=>`<img src="${photos[name]}" alt="" loading="lazy">`).join('')}</span>`;
 }
 const favLabel=s=>`${favorites.has(s.id)?'Hapus dari':'Tambahkan ke'} favorit, ${s.artist} ${s.city} ${dateText(s.date)}`;
 const heart=s=>`<button class="round save" data-action="save" data-id="${s.id}" aria-pressed="${favorites.has(s.id)}" aria-label="${favLabel(s)}">${icon('heart')}</button>`;
@@ -81,7 +104,7 @@ function render(append=false){
   if(order.value==='date')filtered.sort((a,b)=>a.date.localeCompare(b.date));
   if(order.value==='name')filtered.sort((a,b)=>a.artist.localeCompare(b.artist)||a.date.localeCompare(b.date));
   const total=filtered.length;
-  const archiveMatch=q.length>=2&&['xdinaryheroesgunil','gunilxdinaryheroes','xdhgunil','breakthebrake','villains','googunil'].some(alias=>alias.includes(q));
+  const archiveMatch=q.length>=2&&['xdinaryheroes','xdh','breakthebrake','villains'].some(alias=>alias.includes(q));
   $('.archiveHit').hidden=!archiveMatch;
   $('#count').textContent=`${total} konser${!q&&!country.value&&!month.value?' di '+unique('country').length+' negara/wilayah':''}`;
   $('#reset').hidden=!(query.value || country.value || month.value);
@@ -129,7 +152,8 @@ function detail(s){
     <div class="location">${icon('pin')}${s.venue} · ${s.city}, ${s.country}</div>
     <p class="sub">Cek jadwal, harga, dan ketersediaan terbaru lewat ${provider}. Cari tanggal dan kota di atas pada halaman resmi. Pembelian berlangsung di luar Concerta.</p>
     <div class="stack">${external(s.link,'Info tiket di '+provider)}${action('simulate',icon('ticket')+'Simulasi pesan tiket','',s.id)}</div>
-    <p class="sub">Gambar ilustrasi AI. Jadwal diperiksa 25 Desember 2026.</p>`,'detail');
+    <p class="sub">Jadwal diperiksa 25 Desember 2026. Foto arsip.</p>
+    ${credits.filter(c=>c[5]===s.photo||(s.photo==='kai'&&c[5]==='sehun')).map(creditItem).join('')}`,'detail');
 }
 function saved(){
   const list=[...favorites].reverse().map(lookup);
@@ -169,18 +193,19 @@ function review(){
 }
 function memory(){
   show(title('Kartu kenangan')+
-    '<div class="souvenir"><img src="assets/gun.webp" alt="Gunil"><div><b class="artist">Gunil</b><b>Xdinary Heroes</b><p>Break the Brake<br>Jakarta · 2 Mar 2024</p><small>Koleksi penggemar · Bukan tiket</small></div></div>'+
-    '<p class="credit">Potret arsip <a href="https://commons.wikimedia.org/wiki/File:Gunil_Xdinary_Heroes.jpg" target="_blank" rel="noopener">KNTV</a> · <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a> · WebP</p>'+
+    '<div class="souvenir"><img src="assets/band.webp" alt="Xdinary Heroes"><div><b class="artist">Xdinary Heroes</b><p>Break the Brake<br>Jakarta · 2 Mar 2024</p><small>Koleksi penggemar · Bukan tiket</small></div></div>'+
+    creditItem(credits[0])+
     '<div class="stack">'+action('collect',collected?'Hapus dari Tiketku':'Simpan di Tiketku','hot')+external('https://xdinaryheroes.jype.com/schedule','Jadwal resmi Xdinary Heroes')+'</div>','memory');
 }
 function wallet(added=false){
   show(title(added?'Tiket demo tersimpan':'Tiketku')+
-    (collected?'<button class="archiveHit" data-action="memory"><img src="assets/gun.webp" alt=""><span><b>Gunil · Xdinary Heroes</b><br>Kartu kenangan Jakarta 2024</span></button>':'')+
+    (collected?'<button class="archiveHit" data-action="memory"><img src="assets/band.webp" alt=""><span><b>Xdinary Heroes</b><br>Kartu kenangan Jakarta 2024</span></button>':'')+
     (passes.length?`<p>${ephemeral?'Penyimpanan browser tidak tersedia. Tiket hanya ada sampai halaman dimuat ulang.':'Tiket simulasi di browser ini. Untuk tiket asli, buka akun penyedia tempat kamu membeli.'}</p>`+passes.map(passMarkup).join(''):
     '<p>Belum ada tiket demo. Pilih konser, lalu coba simulasi pemesanan tanpa pembayaran.</p>')+
     `<div class="stack">${action('browse','Cari konser','black')}</div>`,'wallet');
 }
-const picture=i=>`<span class="photo culturePic" style="--pos:${[.2,50,99.8][i]}% center" aria-hidden="true"></span>`;
+const storyImages=['lights','bunsik','hanbok'];
+const picture=i=>`<span class="photo culturePic"><img src="${photos[storyImages[i]]}" alt="" loading="lazy"></span>`;
 $('#stories').innerHTML=stories.map((s,i)=>`<button class="story" data-action="read" data-index="${i}">${picture(i)}<small>${s.tag}</small><strong>${s.title}</strong></button>`).join('');
 modal.addEventListener('click',e=>{
   const b=modal.getBoundingClientRect();
@@ -192,6 +217,10 @@ document.addEventListener('click',e=>{
   if(!b)return;
   const {action:a,id,index}=b.dataset;
   switch(a){
+    case 'next':feature(selected+1);break;
+    case 'prev':feature(selected-1);break;
+    case 'slide':feature(Number(index));break;
+    case 'credits':creditPage();break;
     case 'close':modal.close();break;
     case 'browse':modal.close();reset();concerts.scrollIntoView();break;
     case 'clear':reset();break;
@@ -213,16 +242,16 @@ document.addEventListener('click',e=>{
       save('passes',passes);cart=null;wallet(true);break;
     case 'passes':wallet();break;
     case 'memory':memory();break;
-    case 'collect':collected=!collected;save('collection',collected?['gunil']:[]);wallet();break;
+    case 'collect':collected=!collected;save('collection',collected?['xdinary-heroes']:[]);wallet();break;
     case 'remove':
       show(title('Hapus tiket demo?')+passMarkup(passes[index])+`<div class="stack"><button class="btn black" data-action="delete" data-index="${index}">Ya, hapus</button>${action('passes','Batal')}</div>`,'remove');break;
     case 'delete':passes.splice(Number(index),1);save('passes',passes);wallet();break;
     case 'read':{
       const s=stories[index];
-      show(picture(Number(index))+title(s.title)+s.text.map(t=>`<p>${t}</p>`).join('')+external(s.url,s.source),'article');break;
+      show(picture(Number(index))+title(s.title)+s.text.map(t=>`<p>${t}</p>`).join('')+external(s.url,s.source)+creditItem(credits.find(c=>c[5]===storyImages[index])),'article');break;
     }
     case 'about':
-      show(title('Tentang Concerta')+'<p>Concerta menyatukan pilihan jadwal konser K-pop dan cerita budaya Korea untuk penggemar Indonesia. Kami mengkurasi data dari Live Nation, Ticketmaster, dan Weverse per 25 Desember 2026.</p><p>Jadwal belum diperbarui otomatis. Selalu cek pengumuman terbaru di sumber masing-masing. Concerta tidak menjual tiket. Gambar poster dan kartu konser adalah ilustrasi AI. Foto arsip Xdinary Heroes memiliki kredit tersendiri.</p><p>Favorit, kartu kenangan, dan tiket demo disimpan di browser ini. Kamu dapat menghapusnya dari menu favorit dan Tiketku.</p>','about');break;
+      show(title('Tentang Concerta')+'<p>Concerta menyatukan pilihan jadwal konser K-pop dan cerita budaya Korea untuk penggemar Indonesia. Kami memilih jadwal dari Live Nation, Ticketmaster, dan Weverse per 25 Desember 2026.</p><p>Jadwal belum diperbarui otomatis. Selalu cek pengumuman terbaru di sumber masing-masing. Concerta tidak menjual tiket. Foto dokumentasi grup dan penampilan terdahulu dapat dilihat di Kredit foto.</p><p>Favorit, kartu kenangan, dan tiket demo disimpan di browser ini. Kamu dapat menghapusnya dari menu favorit dan Tiketku.</p>','about');break;
   }
 });
-render();updateFavorites();scrollUpdate();
+feature(0);render();updateFavorites();scrollUpdate();
